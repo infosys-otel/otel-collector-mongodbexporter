@@ -1,0 +1,21 @@
+type: mongodb
+display_name: MongoDB Exporter
+
+status:
+  class: exporter
+  stability:
+    alpha: [logs, metrics, traces]
+  distributions: [contrib]
+  codeowners:
+    active: []
+
+tests:
+  config:
+    endpoint: mongodb://localhost:27017
+    auth:
+      mechanism: SCRAM-SHA-256
+      scram:
+        username: otel
+        password: otelpassword
+    database: otel
+  skip_lifecycle: true

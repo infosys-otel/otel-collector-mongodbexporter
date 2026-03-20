@@ -1,0 +1,67 @@
+mongodb/scram256:
+  endpoint: mongodb://localhost:27017
+  auth:
+    mechanism: SCRAM-SHA-256
+    scram:
+      username: otel
+      password: password
+  database: otel
+
+mongodb/x509:
+  endpoint: mongodb://localhost:27017
+  auth:
+    mechanism: MONGODB-X509
+    auth_source: $external
+  tls:
+    cert_file: /path/to/cert.pem
+    key_file: /path/to/key.pem
+
+mongodb/gssapi:
+  endpoint: mongodb://mongo.example.com:27017
+  auth:
+    mechanism: GSSAPI
+    auth_source: $external
+    gssapi:
+      service_name: mongodb
+      username: otel@EXAMPLE.COM
+
+mongodb/aws:
+  endpoint: mongodb+srv://cluster0.example.mongodb.net
+  auth:
+    mechanism: MONGODB-AWS
+    auth_source: $external
+
+mongodb/oidc_azure:
+  endpoint: mongodb+srv://cluster0.example.mongodb.net
+  auth:
+    mechanism: MONGODB-OIDC
+    auth_source: $external
+    oidc:
+      provider: azure
+      client_id: 00000000-0000-0000-0000-000000000000
+      token_resource: https://management.azure.com/
+
+mongodb/custom_indexes:
+  endpoint: mongodb://localhost:27017
+  auth:
+    mechanism: SCRAM-SHA-256
+    scram:
+      username: otel
+      password: password
+  database: otel
+  ttl: 720h
+  indexes:
+    create_on_start: true
+    logs:
+      attribute_wildcard: true
+      custom:
+        - name: otel_logs_k8s_ns
+          keys:
+            - field: "resource.attributes.k8s.namespace.name"
+              order: 1
+            - field: "timestamp"
+              order: -1
+    traces:
+      duration: true
+    metrics:
+      attribute_wildcard: true

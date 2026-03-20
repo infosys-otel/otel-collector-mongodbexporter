@@ -1,0 +1,23 @@
+# Binaries
+mongo-exporter
+mongo-exporter.exe
+bin/
+
+# Test coverage
+coverage/
+*.coverprofile
+coverage.txt
+coverage.html
+
+# Quality / BOM reports
+QLTY_*/
+BOMReport.zip
+*.pdf
+
+# Build artifacts
+*.test
+
+# Editor
+.idea/
+.vscode/
+*.swp
