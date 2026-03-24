@@ -236,6 +236,42 @@ func TestConfigValidate(t *testing.T) {
 			errSubstr: "secret_access_key is required",
 		},
 		{
+			name: "gssapi wrong auth source",
+			cfg: &Config{
+				Endpoint: "mongodb://localhost:27017",
+				Auth: &AuthConfig{
+					Mechanism:  "GSSAPI",
+					AuthSource: "admin",
+					GSSAPI:     &GSSAPIConfig{Username: "user@REALM.COM"},
+				},
+			},
+			errSubstr: "requires auth_source to be \"$external\"",
+		},
+		{
+			name: "plain wrong auth source",
+			cfg: &Config{
+				Endpoint: "mongodb://localhost:27017",
+				Auth: &AuthConfig{
+					Mechanism:  "PLAIN",
+					AuthSource: "admin",
+					PLAIN:      &PLAINConfig{Username: "ldapuser"},
+				},
+			},
+			errSubstr: "requires auth_source to be \"$external\"",
+		},
+		{
+			name: "oidc wrong auth source",
+			cfg: &Config{
+				Endpoint: "mongodb://localhost:27017",
+				Auth: &AuthConfig{
+					Mechanism:  "MONGODB-OIDC",
+					AuthSource: "admin",
+					OIDC:       &OIDCConfig{Provider: "gcp"},
+				},
+			},
+			errSubstr: "requires auth_source to be \"$external\"",
+		},
+		{
 			name: "oidc missing oidc config",
 			cfg: &Config{
 				Endpoint: "mongodb://localhost:27017",

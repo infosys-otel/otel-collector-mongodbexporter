@@ -97,6 +97,20 @@ type MetricsIndexConfig struct {
 // EnsureLogsIndexes creates the configured indexes on the logs collection.
 // ttlSecs is the TTL in seconds; 0 means no TTL index is created even if cfg.TTL is true.
 func EnsureLogsIndexes(ctx context.Context, coll *mongo.Collection, cfg LogsIndexConfig, ttlSecs int32) error {
+	models, err := buildLogsIndexModels(cfg, ttlSecs)
+	if err != nil {
+		return err
+	}
+	if len(models) == 0 {
+		return nil
+	}
+	_, err = coll.Indexes().CreateMany(ctx, models)
+	return err
+}
+
+// buildLogsIndexModels builds the index models for the logs collection without
+// requiring a live MongoDB connection.
+func buildLogsIndexModels(cfg LogsIndexConfig, ttlSecs int32) ([]mongo.IndexModel, error) {
 	var models []mongo.IndexModel
 
 	if cfg.TimeRange {
@@ -158,10 +172,17 @@ func EnsureLogsIndexes(ctx context.Context, coll *mongo.Collection, cfg LogsInde
 
 	custom, err := buildCustomModels(cfg.Custom)
 	if err != nil {
-		return fmt.Errorf("failed to build custom log indexes: %w", err)
+		return nil, fmt.Errorf("failed to build custom log indexes: %w", err)
 	}
-	models = append(models, custom...)
+	return append(models, custom...), nil
+}
 
+// EnsureTracesIndexes creates the configured indexes on the traces collection.
+func EnsureTracesIndexes(ctx context.Context, coll *mongo.Collection, cfg TracesIndexConfig, ttlSecs int32) error {
+	models, err := buildTracesIndexModels(cfg, ttlSecs)
+	if err != nil {
+		return err
+	}
 	if len(models) == 0 {
 		return nil
 	}
@@ -169,8 +190,9 @@ func EnsureLogsIndexes(ctx context.Context, coll *mongo.Collection, cfg LogsInde
 	return err
 }
 
-// EnsureTracesIndexes creates the configured indexes on the traces collection.
-func EnsureTracesIndexes(ctx context.Context, coll *mongo.Collection, cfg TracesIndexConfig, ttlSecs int32) error {
+// buildTracesIndexModels builds the index models for the traces collection without
+// requiring a live MongoDB connection.
+func buildTracesIndexModels(cfg TracesIndexConfig, ttlSecs int32) ([]mongo.IndexModel, error) {
 	var models []mongo.IndexModel
 
 	if cfg.TraceID {
@@ -250,10 +272,17 @@ func EnsureTracesIndexes(ctx context.Context, coll *mongo.Collection, cfg Traces
 
 	custom, err := buildCustomModels(cfg.Custom)
 	if err != nil {
-		return fmt.Errorf("failed to build custom trace indexes: %w", err)
+		return nil, fmt.Errorf("failed to build custom trace indexes: %w", err)
 	}
-	models = append(models, custom...)
+	return append(models, custom...), nil
+}
 
+// EnsureMetricsIndexes creates the configured indexes on a metric time-series collection.
+func EnsureMetricsIndexes(ctx context.Context, coll *mongo.Collection, cfg MetricsIndexConfig) error {
+	models, err := buildMetricsIndexModels(cfg)
+	if err != nil {
+		return err
+	}
 	if len(models) == 0 {
 		return nil
 	}
@@ -261,8 +290,9 @@ func EnsureTracesIndexes(ctx context.Context, coll *mongo.Collection, cfg Traces
 	return err
 }
 
-// EnsureMetricsIndexes creates the configured indexes on a metric time-series collection.
-func EnsureMetricsIndexes(ctx context.Context, coll *mongo.Collection, cfg MetricsIndexConfig) error {
+// buildMetricsIndexModels builds the index models for a metrics collection without
+// requiring a live MongoDB connection.
+func buildMetricsIndexModels(cfg MetricsIndexConfig) ([]mongo.IndexModel, error) {
 	var models []mongo.IndexModel
 
 	if cfg.MetricNameTime {
@@ -295,15 +325,9 @@ func EnsureMetricsIndexes(ctx context.Context, coll *mongo.Collection, cfg Metri
 
 	custom, err := buildCustomModels(cfg.Custom)
 	if err != nil {
-		return fmt.Errorf("failed to build custom metric indexes: %w", err)
+		return nil, fmt.Errorf("failed to build custom metric indexes: %w", err)
 	}
-	models = append(models, custom...)
-
-	if len(models) == 0 {
-		return nil
-	}
-	_, err = coll.Indexes().CreateMany(ctx, models)
-	return err
+	return append(models, custom...), nil
 }
 
 // buildCustomModels converts CustomIndexSpec slice into mongo.IndexModel slice.

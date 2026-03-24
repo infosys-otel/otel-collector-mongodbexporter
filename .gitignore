@@ -21,3 +21,6 @@ BOMReport.zip
 .idea/
 .vscode/
 *.swp
+
+dist/
+Dockerfile

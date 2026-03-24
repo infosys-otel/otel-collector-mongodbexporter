@@ -1,0 +1,54 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    send_batch_size: 100
+    timeout: 5s
+
+exporters:
+  debug:
+    verbosity: detailed
+
+  mongodb:
+    endpoint: mongodb://admin:admin123@host.docker.internal:27017
+    database: otel_integration_test
+    auth:
+      mechanism: SCRAM-SHA-256
+      scram:
+        username: admin
+        password: admin123
+    indexes:
+      create_on_start: true
+      logs:
+        time_range: true
+        service_severity_time: true
+        trace_id: true
+      traces:
+        trace_id: true
+        span_id: true
+        service_time: true
+        duration: true
+      metrics:
+        metric_name_time: true
+        service_metric_time: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug, mongodb]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug, mongodb]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug, mongodb]

@@ -1,0 +1,189 @@
+# Custom OpenTelemetry Collector distribution with MongoDB exporter.
+#
+# Build the binary:
+#   make ocb-build
+#
+# Build the Docker image:
+#   make docker-build
+#
+# Once the module is published to GitHub, remove the `replaces` section and
+# replace the local import with the versioned gomod reference.
+
+dist:
+  module: github.com/infosys-otel/otelcol-mongodb
+  name: otelcol-mongodb
+  description: "OpenTelemetry Collector with MongoDB exporter"
+  version: 0.1.0
+  output_path: ./dist
+
+# ── Extensions ────────────────────────────────────────────────────────────────
+
+extensions:
+  # Core
+  - gomod: go.opentelemetry.io/collector/extension/zpagesextension v0.147.1-0.20260317033252-665ab5d0143d
+
+  # Health & diagnostics
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckextension v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/pprofextension v0.147.0
+
+  # Auth
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/basicauthextension v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/bearertokenauthextension v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/oauth2clientauthextension v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/oidcauthextension v0.147.0
+
+  # Storage
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/storage/filestorage v0.147.0
+
+  # Kubernetes
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/observer/k8sobserver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/observer/hostobserver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/observer/dockerobserver v0.147.0
+
+# ── Exporters ─────────────────────────────────────────────────────────────────
+
+exporters:
+  # Core
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.147.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/exporter/nopexporter v0.147.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/exporter/otlpexporter v0.147.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/exporter/otlphttpexporter v0.147.1-0.20260317033252-665ab5d0143d
+
+  # MongoDB (this distribution)
+  - gomod: github.com/infosys-otel/otel-collector-mongodbexporter v0.1.0
+    import: github.com/infosys-otel/otel-collector-mongodbexporter
+    name: mongodbexporter
+
+  # Storage / databases
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/clickhouseexporter v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/cassandraexporter v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/elasticsearchexporter v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/opensearchexporter v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/influxdbexporter v0.147.0
+
+  # Metrics
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/prometheusexporter v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/prometheusremotewriteexporter v0.147.0
+
+  # Streaming / messaging
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/kafkaexporter v0.147.0
+
+  # Observability platforms
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/datadogexporter v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/zipkinexporter v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/loadbalancingexporter v0.147.0
+
+  # File / debug
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/exporter/fileexporter v0.147.0
+
+# ── Processors ────────────────────────────────────────────────────────────────
+
+processors:
+  # Core
+  - gomod: go.opentelemetry.io/collector/processor/batchprocessor v0.147.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/processor/memorylimiterprocessor v0.147.1-0.20260317033252-665ab5d0143d
+
+  # Essential transforms
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/attributesprocessor v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/filterprocessor v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/resourceprocessor v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/transformprocessor v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/spanprocessor v0.147.0
+
+  # Enrichment
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/resourcedetectionprocessor v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/k8sattributesprocessor v0.147.0
+
+  # Sampling
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/tailsamplingprocessor v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/probabilisticsamplerprocessor v0.147.0
+
+  # Metrics
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/cumulativetodeltaprocessor v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/metricstransformprocessor v0.147.0
+
+  # Grouping
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/groupbyattrsprocessor v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/processor/groupbytraceprocessor v0.147.0
+
+# ── Receivers ─────────────────────────────────────────────────────────────────
+
+receivers:
+  # Core
+  - gomod: go.opentelemetry.io/collector/receiver/otlpreceiver v0.147.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/receiver/nopreceiver v0.147.1-0.20260317033252-665ab5d0143d
+
+  # Tracing protocols
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/jaegerreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/zipkinreceiver v0.147.0
+
+  # Metrics
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/statsdreceiver v0.147.0
+
+  # Logs
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/filelogreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/syslogreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/tcplogreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/udplogreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/fluentforwardreceiver v0.147.0
+
+  # Infrastructure
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/dockerstatsreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/httpcheckreceiver v0.147.0
+
+  # Kubernetes
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/k8sclusterreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/k8seventsreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/k8sobjectsreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/kubeletstatsreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/receivercreator v0.147.0
+
+  # Databases
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/mongodbreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/mongodbatlasreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/mysqlreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/postgresqlreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/redisreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/elasticsearchreceiver v0.147.0
+
+  # Web / Proxy
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/nginxreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/apachereceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/haproxyreceiver v0.147.0
+
+  # Messaging
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/kafkareceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/kafkametricsreceiver v0.147.0
+
+  # Cloud / OTLP variants
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusremotewritereceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/otlpjsonfilereceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/splunkhecreceiver v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/receiver/datadogreceiver v0.147.0
+
+# ── Connectors ────────────────────────────────────────────────────────────────
+
+connectors:
+  - gomod: go.opentelemetry.io/collector/connector/forwardconnector v0.147.1-0.20260317033252-665ab5d0143d
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/connector/countconnector v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/connector/spanmetricsconnector v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/connector/routingconnector v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/connector/servicegraphconnector v0.147.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/connector/failoverconnector v0.147.0
+
+# ── Config providers ──────────────────────────────────────────────────────────
+
+providers:
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.53.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.53.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/confmap/provider/httpprovider v1.53.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/confmap/provider/httpsprovider v1.53.1-0.20260317033252-665ab5d0143d
+  - gomod: go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.53.1-0.20260317033252-665ab5d0143d
+
+# ── Module replaces ───────────────────────────────────────────────────────────
+# Remove this section once the module is published to GitHub with a proper tag.
+
+replaces:
+  - github.com/infosys-otel/otel-collector-mongodbexporter => ../
